@@ -1,0 +1,2296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Target Shooting Game - HUD Encyclopedia</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background-color: #121212;
+            color: #ffffff;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Game Container */
+        #gameContainer {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            background: linear-gradient(to bottom, #1a1a2e, #16213e);
+        }
+
+        /* Game Canvas */
+        #gameCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            cursor: crosshair;
+            z-index: 1;
+        }
+
+        /* HUD Elements */
+        .hud-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* Core Player Status */
+        .health-bar {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            width: 300px;
+            height: 30px;
+            background-color: rgba(0, 0, 0, 0.5);
+            border: 2px solid #ff3333;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .health-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(to right, #ff3333, #ff6666);
+            transition: width 0.3s ease;
+        }
+
+        .health-number {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+        }
+
+        .shield-bar {
+            position: absolute;
+            bottom: 60px;
+            left: 20px;
+            width: 300px;
+            height: 20px;
+            background-color: rgba(0, 0, 0, 0.5);
+            border: 2px solid #3366ff;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .shield-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(to right, #3366ff, #6699ff);
+            transition: width 0.3s ease;
+        }
+
+        .shield-number {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 12px;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+        }
+
+        .stamina-bar {
+            position: absolute;
+            bottom: 90px;
+            left: 20px;
+            width: 300px;
+            height: 20px;
+            background-color: rgba(0, 0, 0, 0.5);
+            border: 2px solid #33ff33;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .stamina-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(to right, #33ff33, #66ff66);
+            transition: width 0.3s ease;
+        }
+
+        .stamina-number {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 12px;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+        }
+
+        .xp-bar {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 300px;
+            height: 20px;
+            background-color: rgba(0, 0, 0, 0.5);
+            border: 2px solid #ffcc00;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .xp-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(to right, #ffcc00, #ffdd66);
+            transition: width 0.3s ease;
+        }
+
+        .xp-number {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 12px;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+        }
+
+        .level-indicator {
+            position: absolute;
+            top: 50px;
+            left: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+        }
+
+        .currency-display {
+            position: absolute;
+            top: 80px;
+            left: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+            color: #ffcc00;
+        }
+
+        /* Combat & Action */
+        .ammo-counter {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            font-size: 24px;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+        }
+
+        .weapon-icon {
+            position: absolute;
+            bottom: 60px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background-color: rgba(0, 0, 0, 0.5);
+            border: 2px solid #ffffff;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .weapon-name {
+            position: absolute;
+            bottom: 130px;
+            right: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+        }
+
+        .reload-indicator {
+            position: absolute;
+            bottom: 160px;
+            right: 20px;
+            width: 100px;
+            height: 10px;
+            background-color: rgba(0, 0, 0, 0.5);
+            border: 2px solid #ffffff;
+            border-radius: 5px;
+            overflow: hidden;
+            display: none;
+        }
+
+        .reload-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(to right, #ff3333, #ff6666);
+            transition: width 0.1s linear;
+        }
+
+        .ability-icons {
+            position: absolute;
+            bottom: 200px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .ability-icon {
+            width: 50px;
+            height: 50px;
+            background-color: rgba(0, 0, 0, 0.5);
+            border: 2px solid #ffffff;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            position: relative;
+        }
+
+        .cooldown-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        /* Navigation & Objectives */
+        .minimap {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 150px;
+            height: 150px;
+            background-color: rgba(0, 0, 0, 0.7);
+            border: 2px solid #ffffff;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .compass {
+            position: absolute;
+            top: 180px;
+            right: 20px;
+            width: 150px;
+            height: 30px;
+            background-color: rgba(0, 0, 0, 0.7);
+            border: 2px solid #ffffff;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .objective-marker {
+            position: absolute;
+            top: 220px;
+            right: 20px;
+            width: 150px;
+            padding: 10px;
+            background-color: rgba(0, 0, 0, 0.7);
+            border: 2px solid #ffcc00;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .objective-text {
+            position: absolute;
+            top: 280px;
+            right: 20px;
+            width: 150px;
+            padding: 10px;
+            background-color: rgba(0, 0, 0, 0.7);
+            border: 2px solid #ffffff;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .distance-to-goal {
+            position: absolute;
+            top: 340px;
+            right: 20px;
+            width: 150px;
+            padding: 10px;
+            background-color: rgba(0, 0, 0, 0.7);
+            border: 2px solid #ffffff;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        /* Game State & System */
+        .score-display {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 24px;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+            color: #ffcc00;
+        }
+
+        .time-limit {
+            position: absolute;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 20px;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+        }
+
+        .round-indicator {
+            position: absolute;
+            top: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 18px;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+        }
+
+        .notification-feed {
+            position: absolute;
+            top: 140px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 300px;
+            max-height: 150px;
+            overflow-y: auto;
+            background-color: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            padding: 10px;
+        }
+
+        .notification {
+            margin-bottom: 5px;
+            padding: 5px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .warning-icons {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 48px;
+            color: #ff3333;
+            display: none;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.5; transform: translate(-50%, -50%) scale(1); }
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+            100% { opacity: 0.5; transform: translate(-50%, -50%) scale(1); }
+        }
+
+        .achievement-popup {
+            position: absolute;
+            top: 200px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 300px;
+            padding: 15px;
+            background-color: rgba(0, 0, 0, 0.7);
+            border: 2px solid #ffcc00;
+            border-radius: 10px;
+            text-align: center;
+            display: none;
+            animation: slideDown 0.5s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateX(-50%) translateY(-100px); opacity: 0; }
+            to { transform: translateX(-50%) translateY(0); opacity: 1; }
+        }
+
+        .level-up-notification {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 48px;
+            font-weight: bold;
+            color: #ffcc00;
+            text-shadow: 0 0 10px rgba(255, 204, 0, 0.8);
+            display: none;
+            animation: levelUpPulse 2s ease-out;
+        }
+
+        @keyframes levelUpPulse {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+            50% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+        }
+
+        /* HUD Encyclopedia */
+        .hud-encyclopedia {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            z-index: 10;
+            display: none;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .encyclopedia-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .encyclopedia-title {
+            font-size: 36px;
+            font-weight: bold;
+            color: #ffcc00;
+            margin-bottom: 10px;
+        }
+
+        .encyclopedia-subtitle {
+            font-size: 18px;
+            color: #ffffff;
+        }
+
+        .encyclopedia-categories {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .encyclopedia-category {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .category-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #ffcc00;
+            margin-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+            padding-bottom: 5px;
+        }
+
+        .hud-element {
+            margin-bottom: 8px;
+            padding: 5px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+        }
+
+        .element-number {
+            width: 25px;
+            height: 25px;
+            background-color: #ffcc00;
+            color: #000000;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 10px;
+            flex-shrink: 0;
+        }
+
+        .element-name {
+            font-size: 14px;
+        }
+
+        .close-encyclopedia {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            background-color: #ff3333;
+            border: none;
+            border-radius: 50%;
+            color: #ffffff;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 11;
+        }
+
+        /* Game Menu */
+        .game-menu {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .menu-title {
+            font-size: 48px;
+            font-weight: bold;
+            color: #ffcc00;
+            margin-bottom: 30px;
+            text-shadow: 0 0 10px rgba(255, 204, 0, 0.5);
+        }
+
+        .menu-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .menu-button {
+            padding: 15px 30px;
+            background-color: #3366ff;
+            border: none;
+            border-radius: 10px;
+            color: #ffffff;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .menu-button:hover {
+            background-color: #5588ff;
+            transform: scale(1.05);
+        }
+
+        /* AI Voice Indicator */
+        .ai-voice-indicator {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 300px;
+            padding: 10px;
+            background-color: rgba(0, 0, 0, 0.7);
+            border: 2px solid #33ff33;
+            border-radius: 10px;
+            text-align: center;
+            display: none;
+        }
+
+        .ai-voice-text {
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .ai-voice-animation {
+            display: flex;
+            justify-content: center;
+            gap: 3px;
+        }
+
+        .ai-voice-bar {
+            width: 4px;
+            height: 20px;
+            background-color: #33ff33;
+            animation: soundWave 1s infinite ease-in-out;
+        }
+
+        .ai-voice-bar:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .ai-voice-bar:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        .ai-voice-bar:nth-child(4) {
+            animation-delay: 0.6s;
+        }
+
+        .ai-voice-bar:nth-child(5) {
+            animation-delay: 0.8s;
+        }
+
+        @keyframes soundWave {
+            0%, 100% { height: 5px; }
+            50% { height: 20px; }
+        }
+
+        /* Target */
+        .target {
+            position: absolute;
+            border-radius: 50%;
+            cursor: pointer;
+            pointer-events: auto;
+            transition: transform 0.1s ease;
+        }
+
+        .target:hover {
+            transform: scale(1.1);
+        }
+
+        .target-hit {
+            animation: targetHit 0.3s ease;
+        }
+
+        @keyframes targetHit {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); background-color: #ff3333; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        /* Level Complete */
+        .level-complete {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 400px;
+            padding: 30px;
+            background-color: rgba(0, 0, 0, 0.8);
+            border: 3px solid #ffcc00;
+            border-radius: 20px;
+            text-align: center;
+            display: none;
+            z-index: 6;
+        }
+
+        .level-complete-title {
+            font-size: 36px;
+            font-weight: bold;
+            color: #ffcc00;
+            margin-bottom: 20px;
+        }
+
+        .level-complete-stats {
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+
+        .level-complete-button {
+            padding: 10px 20px;
+            background-color: #33ff33;
+            border: none;
+            border-radius: 10px;
+            color: #000000;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .level-complete-button:hover {
+            background-color: #55ff55;
+            transform: scale(1.05);
+        }
+
+        /* Game Over */
+        .game-over {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 400px;
+            padding: 30px;
+            background-color: rgba(0, 0, 0, 0.8);
+            border: 3px solid #ff3333;
+            border-radius: 20px;
+            text-align: center;
+            display: none;
+            z-index: 6;
+        }
+
+        .game-over-title {
+            font-size: 36px;
+            font-weight: bold;
+            color: #ff3333;
+            margin-bottom: 20px;
+        }
+
+        .game-over-stats {
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+
+        .game-over-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .game-over-button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            color: #ffffff;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .restart-button {
+            background-color: #3366ff;
+        }
+
+        .restart-button:hover {
+            background-color: #5588ff;
+            transform: scale(1.05);
+        }
+
+        .menu-button-game-over {
+            background-color: #ffcc00;
+            color: #000000;
+        }
+
+        .menu-button-game-over:hover {
+            background-color: #ffdd66;
+            transform: scale(1.05);
+        }
+
+        /* HUD Toggle */
+        .hud-toggle {
+            position: absolute;
+            top: 20px;
+            left: 350px;
+            padding: 10px;
+            background-color: rgba(0, 0, 0, 0.5);
+            border: 2px solid #ffffff;
+            border-radius: 10px;
+            color: #ffffff;
+            font-size: 14px;
+            cursor: pointer;
+            z-index: 3;
+            pointer-events: auto;
+        }
+
+        /* Sound Toggle */
+        .sound-toggle {
+            position: absolute;
+            top: 20px;
+            left: 470px;
+            padding: 10px;
+            background-color: rgba(0, 0, 0, 0.5);
+            border: 2px solid #ffffff;
+            border-radius: 10px;
+            color: #ffffff;
+            font-size: 14px;
+            cursor: pointer;
+            z-index: 3;
+            pointer-events: auto;
+        }
+
+        /* Encyclopedia Toggle */
+        .encyclopedia-toggle {
+            position: absolute;
+            top: 20px;
+            left: 590px;
+            padding: 10px;
+            background-color: rgba(0, 0, 0, 0.5);
+            border: 2px solid #ffffff;
+            border-radius: 10px;
+            color: #ffffff;
+            font-size: 14px;
+            cursor: pointer;
+            z-index: 3;
+            pointer-events: auto;
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <canvas id="gameCanvas"></canvas>
+        
+        <div class="hud-container" id="hudContainer">
+            <!-- Core Player Status -->
+            <div class="health-bar">
+                <div class="health-fill" id="healthFill"></div>
+                <div class="health-number" id="healthNumber">100/100</div>
+            </div>
+            
+            <div class="shield-bar">
+                <div class="shield-fill" id="shieldFill"></div>
+                <div class="shield-number" id="shieldNumber">50/50</div>
+            </div>
+            
+            <div class="stamina-bar">
+                <div class="stamina-fill" id="staminaFill"></div>
+                <div class="stamina-number" id="staminaNumber">100/100</div>
+            </div>
+            
+            <div class="xp-bar">
+                <div class="xp-fill" id="xpFill"></div>
+                <div class="xp-number" id="xpNumber">0/100</div>
+            </div>
+            
+            <div class="level-indicator" id="levelIndicator">Level: 1</div>
+            
+            <div class="currency-display" id="currencyDisplay">Coins: 0</div>
+            
+            <!-- Combat & Action -->
+            <div class="ammo-counter" id="ammoCounter">30/90</div>
+            
+            <div class="weapon-icon" id="weaponIcon">🔫</div>
+            
+            <div class="weapon-name" id="weaponName">Pistol</div>
+            
+            <div class="reload-indicator" id="reloadIndicator">
+                <div class="reload-fill" id="reloadFill"></div>
+            </div>
+            
+            <div class="ability-icons" id="abilityIcons">
+                <div class="ability-icon" id="ability1">⚡</div>
+                <div class="ability-icon" id="ability2">🛡️</div>
+                <div class="ability-icon" id="ability3">🔥</div>
+            </div>
+            
+            <!-- Navigation & Objectives -->
+            <div class="minimap" id="minimap"></div>
+            
+            <div class="compass" id="compass">N</div>
+            
+            <div class="objective-marker" id="objectiveMarker">Objective</div>
+            
+            <div class="objective-text" id="objectiveText">Hit all targets</div>
+            
+            <div class="distance-to-goal" id="distanceToGoal">Targets: 5</div>
+            
+            <!-- Game State & System -->
+            <div class="score-display" id="scoreDisplay">Score: 0</div>
+            
+            <div class="time-limit" id="timeLimit">Time: 60s</div>
+            
+            <div class="round-indicator" id="roundIndicator">Round: 1/100</div>
+            
+            <div class="notification-feed" id="notificationFeed"></div>
+            
+            <div class="warning-icons" id="warningIcons">⚠️</div>
+            
+            <div class="achievement-popup" id="achievementPopup">
+                <div class="achievement-title" id="achievementTitle">Achievement Unlocked!</div>
+                <div class="achievement-description" id="achievementDescription">First Blood</div>
+            </div>
+            
+            <div class="level-up-notification" id="levelUpNotification">LEVEL UP!</div>
+            
+            <!-- AI Voice Indicator -->
+            <div class="ai-voice-indicator" id="aiVoiceIndicator">
+                <div class="ai-voice-text" id="aiVoiceText">AI Voice</div>
+                <div class="ai-voice-animation">
+                    <div class="ai-voice-bar"></div>
+                    <div class="ai-voice-bar"></div>
+                    <div class="ai-voice-bar"></div>
+                    <div class="ai-voice-bar"></div>
+                    <div class="ai-voice-bar"></div>
+                </div>
+            </div>
+            
+            <!-- HUD Toggle -->
+            <div class="hud-toggle" id="hudToggle">Toggle HUD</div>
+            
+            <!-- Sound Toggle -->
+            <div class="sound-toggle" id="soundToggle">Sound: ON</div>
+            
+            <!-- Encyclopedia Toggle -->
+            <div class="encyclopedia-toggle" id="encyclopediaToggle">HUD Encyclopedia</div>
+        </div>
+        
+        <!-- Game Menu -->
+        <div class="game-menu" id="gameMenu">
+            <div class="menu-title">Target Shooting Game</div>
+            <div class="menu-buttons">
+                <button class="menu-button" id="startGameButton">Start Game</button>
+                <button class="menu-button" id="encyclopediaMenuButton">HUD Encyclopedia</button>
+            </div>
+        </div>
+        
+        <!-- Level Complete -->
+        <div class="level-complete" id="levelComplete">
+            <div class="level-complete-title">Level Complete!</div>
+            <div class="level-complete-stats" id="levelCompleteStats">
+                <p>Score: <span id="levelScore">0</span></p>
+                <p>Time: <span id="levelTime">0</span>s</p>
+                <p>Accuracy: <span id="levelAccuracy">0</span>%</p>
+            </div>
+            <button class="level-complete-button" id="nextLevelButton">Next Level</button>
+        </div>
+        
+        <!-- Game Over -->
+        <div class="game-over" id="gameOver">
+            <div class="game-over-title">Game Over</div>
+            <div class="game-over-stats" id="gameOverStats">
+                <p>Final Score: <span id="finalScore">0</span></p>
+                <p>Level Reached: <span id="levelReached">1</span></p>
+                <p>Targets Hit: <span id="targetsHit">0</span></p>
+            </div>
+            <div class="game-over-buttons">
+                <button class="game-over-button restart-button" id="restartButton">Restart</button>
+                <button class="game-over-button menu-button-game-over" id="menuButton">Menu</button>
+            </div>
+        </div>
+        
+        <!-- HUD Encyclopedia -->
+        <div class="hud-encyclopedia" id="hudEncyclopedia">
+            <button class="close-encyclopedia" id="closeEncyclopedia">✕</button>
+            <div class="encyclopedia-header">
+                <div class="encyclopedia-title">HUD Design Encyclopedia</div>
+                <div class="encyclopedia-subtitle">100 Essential Game UI Elements</div>
+            </div>
+            
+            <div class="encyclopedia-categories">
+                <div class="encyclopedia-category">
+                    <div class="category-title">Core Player Status</div>
+                    <div class="hud-element">
+                        <div class="element-number">1</div>
+                        <div class="element-name">Health Bar</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">2</div>
+                        <div class="element-name">Health Number</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">3</div>
+                        <div class="element-name">Shield Bar</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">4</div>
+                        <div class="element-name">Shield Number</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">5</div>
+                        <div class="element-name">Stamina Bar</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">6</div>
+                        <div class="element-name">Stamina Number</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">7</div>
+                        <div class="element-name">Mana Bar</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">8</div>
+                        <div class="element-name">Mana Number</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">9</div>
+                        <div class="element-name">Oxygen Bar</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">10</div>
+                        <div class="element-name">Oxygen Number</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">11</div>
+                        <div class="element-name">Hunger Meter</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">12</div>
+                        <div class="element-name">Thirst Meter</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">13</div>
+                        <div class="element-name">Temperature</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">14</div>
+                        <div class="element-name">Radiation Meter</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">15</div>
+                        <div class="element-name">Status Effects</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">16</div>
+                        <div class="element-name">Effect Timers</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">17</div>
+                        <div class="element-name">XP Bar</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">18</div>
+                        <div class="element-name">XP Number</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">19</div>
+                        <div class="element-name">Level Indicator</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">20</div>
+                        <div class="element-name">Currency Display</div>
+                    </div>
+                </div>
+                
+                <div class="encyclopedia-category">
+                    <div class="category-title">Combat & Action</div>
+                    <div class="hud-element">
+                        <div class="element-number">21</div>
+                        <div class="element-name">Ammo Counter</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">22</div>
+                        <div class="element-name">Ammo Reserve</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">23</div>
+                        <div class="element-name">Weapon Icon</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">24</div>
+                        <div class="element-name">Weapon Name</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">25</div>
+                        <div class="element-name">Fire Mode</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">26</div>
+                        <div class="element-name">Reload Indicator</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">27</div>
+                        <div class="element-name">Ability Icons</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">28</div>
+                        <div class="element-name">Cooldown Timers</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">29</div>
+                        <div class="element-name">Grenade Count</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">30</div>
+                        <div class="element-name">Melee Indicator</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">31</div>
+                        <div class="element-name">Combo Counter</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">32</div>
+                        <div class="element-name">Critical Hit</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">33</div>
+                        <div class="element-name">Hit Marker</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">34</div>
+                        <div class="element-name">Damage Numbers</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">35</div>
+                        <div class="element-name">Lock-On Indicator</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">36</div>
+                        <div class="element-name">ADS Indicator</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">37</div>
+                        <div class="element-name">Recoil Indicator</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">38</div>
+                        <div class="element-name">Spread Indicator</div>
+                    </div>
+                </div>
+                
+                <div class="encyclopedia-category">
+                    <div class="category-title">Navigation & Objectives</div>
+                    <div class="hud-element">
+                        <div class="element-number">39</div>
+                        <div class="element-name">Minimap</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">40</div>
+                        <div class="element-name">Compass</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">41</div>
+                        <div class="element-name">Objective Marker</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">42</div>
+                        <div class="element-name">Objective Text</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">43</div>
+                        <div class="element-name">Waypoint Marker</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">44</div>
+                        <div class="element-name">Quest Log</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">45</div>
+                        <div class="element-name">Sub-Objectives</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">46</div>
+                        <div class="element-name">Distance to Goal</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">47</div>
+                        <div class="element-name">Map Ping System</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">48</div>
+                        <div class="element-name">Location Name</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">49</div>
+                        <div class="element-name">Pathfinding</div>
+                    </div>
+                </div>
+                
+                <div class="encyclopedia-category">
+                    <div class="category-title">Character & Inventory</div>
+                    <div class="hud-element">
+                        <div class="element-number">50</div>
+                        <div class="element-name">Inventory Icon</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">51</div>
+                        <div class="element-name">Quick Slots</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">52</div>
+                        <div class="element-name">Slot Highlight</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">53</div>
+                        <div class="element-name">Equipment Slots</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">54</div>
+                        <div class="element-name">Character Portrait</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">55</div>
+                        <div class="element-name">Party Status</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">56</div>
+                        <div class="element-name">Pet Status</div>
+                    </div>
+                </div>
+                
+                <div class="encyclopedia-category">
+                    <div class="category-title">Vehicle & Mount HUDs</div>
+                    <div class="hud-element">
+                        <div class="element-number">57</div>
+                        <div class="element-name">Vehicle Health</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">58</div>
+                        <div class="element-name">Speedometer</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">59</div>
+                        <div class="element-name">Tachometer</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">60</div>
+                        <div class="element-name">Fuel Gauge</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">61</div>
+                        <div class="element-name">Vehicle Ammo</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">62</div>
+                        <div class="element-name">Boost Meter</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">63</div>
+                        <div class="element-name">Landing Gear</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">64</div>
+                        <div class="element-name">System Status</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">65</div>
+                        <div class="element-name">Mount Stamina</div>
+                    </div>
+                </div>
+                
+                <div class="encyclopedia-category">
+                    <div class="category-title">Contextual & Interactive</div>
+                    <div class="hud-element">
+                        <div class="element-number">66</div>
+                        <div class="element-name">Interaction Prompt</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">67</div>
+                        <div class="element-name">Loot Indicator</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">68</div>
+                        <div class="element-name">Talk Icon</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">69</div>
+                        <div class="element-name">Stance Indicator</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">70</div>
+                        <div class="element-name">Stealth Meter</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">71</div>
+                        <div class="element-name">Sound Meter</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">72</div>
+                        <div class="element-name">Cover Indicator</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">73</div>
+                        <div class="element-name">Grappling Hook</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">74</div>
+                        <div class="element-name">Climbing Progress</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">75</div>
+                        <div class="element-name">Swimming Depth</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">76</div>
+                        <div class="element-name">QTE Prompt</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">77</div>
+                        <div class="element-name">Dialogue Choice</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">78</div>
+                        <div class="element-name">Crafting Queue</div>
+                    </div>
+                </div>
+                
+                <div class="encyclopedia-category">
+                    <div class="category-title">Game State & System</div>
+                    <div class="hud-element">
+                        <div class="element-number">79</div>
+                        <div class="element-name">Score Display</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">80</div>
+                        <div class="element-name">Time Limit</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">81</div>
+                        <div class="element-name">Round Indicator</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">82</div>
+                        <div class="element-name">K/D Ratio</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">83</div>
+                        <div class="element-name">Team Status</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">84</div>
+                        <div class="element-name">Ping Indicator</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">85</div>
+                        <div class="element-name">FPS Counter</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">86</div>
+                        <div class="element-name">Notification Feed</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">87</div>
+                        <div class="element-name">Warning Icons</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">88</div>
+                        <div class="element-name">Pause Indicator</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">89</div>
+                        <div class="element-name">Saving Icon</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">90</div>
+                        <div class="element-name">Achievement Popup</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">91</div>
+                        <div class="element-name">Level Up Notification</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">92</div>
+                        <div class="element-name">Voice Chat Indicator</div>
+                    </div>
+                </div>
+                
+                <div class="encyclopedia-category">
+                    <div class="category-title">Modern & Advanced</div>
+                    <div class="hud-element">
+                        <div class="element-number">93</div>
+                        <div class="element-name">Diegetic UI</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">94</div>
+                        <div class="element-name">Dynamic HUD</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">95</div>
+                        <div class="element-name">Objective Pathing</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">96</div>
+                        <div class="element-name">Resource Indicator</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">97</div>
+                        <div class="element-name">Interaction Clues</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">98</div>
+                        <div class="element-name">Accessibility Options</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">99</div>
+                        <div class="element-name">Customizable HUD</div>
+                    </div>
+                    <div class="hud-element">
+                        <div class="element-number">100</div>
+                        <div class="element-name">HUD Opacity Control</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game variables
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const gameContainer = document.getElementById('gameContainer');
+        const hudContainer = document.getElementById('hudContainer');
+        const gameMenu = document.getElementById('gameMenu');
+        const levelComplete = document.getElementById('levelComplete');
+        const gameOver = document.getElementById('gameOver');
+        const hudEncyclopedia = document.getElementById('hudEncyclopedia');
+        
+        // Set canvas size
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        
+        // Game state
+        let gameState = 'menu'; // menu, playing, levelComplete, gameOver
+        let currentLevel = 1;
+        let score = 0;
+        let health = 100;
+        let maxHealth = 100;
+        let shield = 50;
+        let maxShield = 50;
+        let stamina = 100;
+        let maxStamina = 100;
+        let xp = 0;
+        let xpToNextLevel = 100;
+        let playerLevel = 1;
+        let currency = 0;
+        let ammo = 30;
+        let maxAmmo = 30;
+        let ammoReserve = 90;
+        let timeLeft = 60;
+        let targetsRemaining = 5;
+        let targetsHit = 0;
+        let shotsFired = 0;
+        let isReloading = false;
+        let reloadTime = 2000; // 2 seconds
+        let reloadStartTime = 0;
+        let hudVisible = true;
+        let soundEnabled = true;
+        let gameStartTime = 0;
+        let levelStartTime = 0;
+        
+        // Targets array
+        let targets = [];
+        
+        // Particles array for effects
+        let particles = [];
+        
+        // Audio context for sound effects
+        let audioContext;
+        
+        // Initialize audio context
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+        
+        // Play sound effect
+        function playSound(frequency, duration, type = 'sine') {
+            if (!soundEnabled) return;
+            
+            initAudio();
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.type = type;
+            oscillator.frequency.value = frequency;
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+        
+        // Play shooting sound
+        function playShootSound() {
+            playSound(300, 0.1, 'square');
+        }
+        
+        // Play reload sound
+        function playReloadSound() {
+            playSound(150, 0.3, 'sawtooth');
+            setTimeout(() => playSound(200, 0.3, 'sawtooth'), 300);
+            setTimeout(() => playSound(250, 0.3, 'sawtooth'), 600);
+        }
+        
+        // Play hit sound
+        function playHitSound() {
+            playSound(500, 0.2, 'sine');
+        }
+        
+        // Play level complete sound
+        function playLevelCompleteSound() {
+            playSound(400, 0.2, 'sine');
+            setTimeout(() => playSound(500, 0.2, 'sine'), 200);
+            setTimeout(() => playSound(600, 0.4, 'sine'), 400);
+        }
+        
+        // Play game over sound
+        function playGameOverSound() {
+            playSound(300, 0.5, 'sine');
+            setTimeout(() => playSound(250, 0.5, 'sine'), 500);
+            setTimeout(() => playSound(200, 0.8, 'sine'), 1000);
+        }
+        
+        // Play achievement sound
+        function playAchievementSound() {
+            playSound(523.25, 0.2, 'sine'); // C5
+            setTimeout(() => playSound(659.25, 0.2, 'sine'), 200); // E5
+            setTimeout(() => playSound(783.99, 0.4, 'sine'), 400); // G5
+        }
+        
+        // Play level up sound
+        function playLevelUpSound() {
+            playSound(523.25, 0.2, 'sine'); // C5
+            setTimeout(() => playSound(659.25, 0.2, 'sine'), 200); // E5
+            setTimeout(() => playSound(783.99, 0.2, 'sine'), 400); // G5
+            setTimeout(() => playSound(1046.50, 0.4, 'sine'), 600); // C6
+        }
+        
+        // Show AI voice message
+        function showAIVoiceMessage(message) {
+            const aiVoiceIndicator = document.getElementById('aiVoiceIndicator');
+            const aiVoiceText = document.getElementById('aiVoiceText');
+            
+            aiVoiceText.textContent = message;
+            aiVoiceIndicator.style.display = 'block';
+            
+            // Hide after 3 seconds
+            setTimeout(() => {
+                aiVoiceIndicator.style.display = 'none';
+            }, 3000);
+            
+            // Simulate AI voice with text-to-speech if supported
+            if ('speechSynthesis' in window && soundEnabled) {
+                const utterance = new SpeechSynthesisUtterance(message);
+                utterance.rate = 0.9;
+                utterance.pitch = 1.0;
+                utterance.volume = 0.7;
+                speechSynthesis.speak(utterance);
+            }
+        }
+        
+        // Add notification
+        function addNotification(message) {
+            const notificationFeed = document.getElementById('notificationFeed');
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.textContent = message;
+            
+            notificationFeed.appendChild(notification);
+            
+            // Remove oldest notifications if too many
+            while (notificationFeed.children.length > 5) {
+                notificationFeed.removeChild(notificationFeed.firstChild);
+            }
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 5000);
+        }
+        
+        // Show achievement
+        function showAchievement(title, description) {
+            const achievementPopup = document.getElementById('achievementPopup');
+            const achievementTitle = document.getElementById('achievementTitle');
+            const achievementDescription = document.getElementById('achievementDescription');
+            
+            achievementTitle.textContent = title;
+            achievementDescription.textContent = description;
+            achievementPopup.style.display = 'block';
+            
+            playAchievementSound();
+            
+            // Hide after 3 seconds
+            setTimeout(() => {
+                achievementPopup.style.display = 'none';
+            }, 3000);
+        }
+        
+        // Show level up notification
+        function showLevelUpNotification() {
+            const levelUpNotification = document.getElementById('levelUpNotification');
+            
+            levelUpNotification.style.display = 'block';
+            
+            playLevelUpSound();
+            
+            // Hide after 2 seconds
+            setTimeout(() => {
+                levelUpNotification.style.display = 'none';
+            }, 2000);
+        }
+        
+        // Update HUD elements
+        function updateHUD() {
+            // Health
+            document.getElementById('healthFill').style.width = `${(health / maxHealth) * 100}%`;
+            document.getElementById('healthNumber').textContent = `${health}/${maxHealth}`;
+            
+            // Shield
+            document.getElementById('shieldFill').style.width = `${(shield / maxShield) * 100}%`;
+            document.getElementById('shieldNumber').textContent = `${shield}/${maxShield}`;
+            
+            // Stamina
+            document.getElementById('staminaFill').style.width = `${(stamina / maxStamina) * 100}%`;
+            document.getElementById('staminaNumber').textContent = `${stamina}/${maxStamina}`;
+            
+            // XP
+            document.getElementById('xpFill').style.width = `${(xp / xpToNextLevel) * 100}%`;
+            document.getElementById('xpNumber').textContent = `${xp}/${xpToNextLevel}`;
+            
+            // Level
+            document.getElementById('levelIndicator').textContent = `Level: ${playerLevel}`;
+            
+            // Currency
+            document.getElementById('currencyDisplay').textContent = `Coins: ${currency}`;
+            
+            // Ammo
+            document.getElementById('ammoCounter').textContent = `${ammo}/${ammoReserve}`;
+            
+            // Score
+            document.getElementById('scoreDisplay').textContent = `Score: ${score}`;
+            
+            // Time
+            document.getElementById('timeLimit').textContent = `Time: ${timeLeft}s`;
+            
+            // Round
+            document.getElementById('roundIndicator').textContent = `Round: ${currentLevel}/100`;
+            
+            // Targets remaining
+            document.getElementById('distanceToGoal').textContent = `Targets: ${targetsRemaining}`;
+            
+            // Reload indicator
+            if (isReloading) {
+                const reloadProgress = (Date.now() - reloadStartTime) / reloadTime;
+                document.getElementById('reloadFill').style.width = `${reloadProgress * 100}%`;
+                
+                if (reloadProgress >= 1) {
+                    isReloading = false;
+                    document.getElementById('reloadIndicator').style.display = 'none';
+                    
+                    // Transfer ammo from reserve to current
+                    const ammoNeeded = maxAmmo - ammo;
+                    const ammoToTransfer = Math.min(ammoNeeded, ammoReserve);
+                    ammo += ammoToTransfer;
+                    ammoReserve -= ammoToTransfer;
+                    
+                    updateHUD();
+                }
+            }
+            
+            // Ability cooldowns
+            updateAbilityCooldowns();
+        }
+        
+        // Update ability cooldowns
+        function updateAbilityCooldowns() {
+            // This would normally be based on actual ability usage
+            // For demo purposes, we'll just show some random cooldowns
+            const abilities = ['ability1', 'ability2', 'ability3'];
+            
+            abilities.forEach(abilityId => {
+                const ability = document.getElementById(abilityId);
+                let cooldownOverlay = ability.querySelector('.cooldown-overlay');
+                
+                if (!cooldownOverlay) {
+                    cooldownOverlay = document.createElement('div');
+                    cooldownOverlay.className = 'cooldown-overlay';
+                    ability.appendChild(cooldownOverlay);
+                }
+                
+                // Random cooldown for demo
+                const cooldownTime = Math.random() * 10;
+                if (cooldownTime < 1) {
+                    cooldownOverlay.style.display = 'none';
+                } else {
+                    cooldownOverlay.style.display = 'flex';
+                    cooldownOverlay.textContent = Math.ceil(cooldownTime);
+                }
+            });
+        }
+        
+        // Create target
+        function createTarget() {
+            const size = 30 + Math.random() * 50; // Random size between 30 and 80
+            const x = Math.random() * (canvas.width - size);
+            const y = Math.random() * (canvas.height - size);
+            const color = `hsl(${Math.random() * 360}, 70%, 50%)`;
+            const speed = 0.5 + Math.random() * 2; // Random speed
+            const direction = Math.random() * Math.PI * 2; // Random direction
+            const points = Math.floor(100 / size * 10); // Smaller targets are worth more points
+            
+            const target = {
+                x,
+                y,
+                size,
+                color,
+                speed,
+                direction,
+                points,
+                element: null
+            };
+            
+            // Create DOM element for target
+            const targetElement = document.createElement('div');
+            targetElement.className = 'target';
+            targetElement.style.width = `${size}px`;
+            targetElement.style.height = `${size}px`;
+            targetElement.style.backgroundColor = color;
+            targetElement.style.left = `${x}px`;
+            targetElement.style.top = `${y}px`;
+            
+            // Add click event
+            targetElement.addEventListener('click', () => {
+                hitTarget(target);
+            });
+            
+            gameContainer.appendChild(targetElement);
+            target.element = targetElement;
+            
+            targets.push(target);
+        }
+        
+        // Hit target
+        function hitTarget(target) {
+            if (gameState !== 'playing') return;
+            
+            // Play hit sound
+            playHitSound();
+            
+            // Add score
+            score += target.points;
+            targetsHit++;
+            targetsRemaining--;
+            
+            // Add XP
+            xp += Math.floor(target.points / 10);
+            
+            // Add currency
+            currency += Math.floor(target.points / 20);
+            
+            // Create hit effect
+            createHitEffect(target.x + target.size / 2, target.y + target.size / 2, target.color);
+            
+            // Remove target
+            target.element.classList.add('target-hit');
+            setTimeout(() => {
+                if (target.element.parentNode) {
+                    target.element.parentNode.removeChild(target.element);
+                }
+            }, 300);
+            
+            // Remove from targets array
+            targets = targets.filter(t => t !== target);
+            
+            // Check for level complete
+            if (targetsRemaining <= 0) {
+                levelCompleteFunc();
+            }
+            
+            // Check for level up
+            if (xp >= xpToNextLevel) {
+                levelUp();
+            }
+            
+            // Check for achievements
+            checkAchievements();
+            
+            // Update HUD
+            updateHUD();
+        }
+        
+        // Create hit effect
+        function createHitEffect(x, y, color) {
+            for (let i = 0; i < 20; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 2 + Math.random() * 4;
+                const size = 2 + Math.random() * 4;
+                
+                particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    size,
+                    color,
+                    life: 1
+                });
+            }
+        }
+        
+        // Update particles
+        function updateParticles() {
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const particle = particles[i];
+                
+                particle.x += particle.vx;
+                particle.y += particle.vy;
+                particle.life -= 0.02;
+                
+                if (particle.life <= 0) {
+                    particles.splice(i, 1);
+                }
+            }
+        }
+        
+        // Draw particles
+        function drawParticles() {
+            particles.forEach(particle => {
+                ctx.globalAlpha = particle.life;
+                ctx.fillStyle = particle.color;
+                ctx.beginPath();
+                ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            ctx.globalAlpha = 1;
+        }
+        
+        // Update targets
+        function updateTargets() {
+            targets.forEach(target => {
+                // Move target
+                target.x += Math.cos(target.direction) * target.speed;
+                target.y += Math.sin(target.direction) * target.speed;
+                
+                // Bounce off walls
+                if (target.x <= 0 || target.x >= canvas.width - target.size) {
+                    target.direction = Math.PI - target.direction;
+                }
+                if (target.y <= 0 || target.y >= canvas.height - target.size) {
+                    target.direction = -target.direction;
+                }
+                
+                // Update DOM element position
+                if (target.element) {
+                    target.element.style.left = `${target.x}px`;
+                    target.element.style.top = `${target.y}px`;
+                }
+            });
+        }
+        
+        // Level up
+        function levelUp() {
+            playerLevel++;
+            xp = 0;
+            xpToNextLevel = 100 * playerLevel;
+            
+            // Increase max health
+            maxHealth += 10;
+            health = maxHealth;
+            
+            // Increase max shield
+            maxShield += 5;
+            shield = maxShield;
+            
+            // Show level up notification
+            showLevelUpNotification();
+            
+            // Add notification
+            addNotification(`Level Up! You are now level ${playerLevel}`);
+            
+            // Show AI voice message
+            showAIVoiceMessage(`Congratulations! You've reached level ${playerLevel}`);
+        }
+        
+        // Check achievements
+        function checkAchievements() {
+            // First Blood
+            if (targetsHit === 1) {
+                showAchievement('First Blood', 'Hit your first target');
+            }
+            
+            // Sharpshooter
+            if (targetsHit === 10) {
+                showAchievement('Sharpshooter', 'Hit 10 targets');
+            }
+            
+            // Marksman
+            if (targetsHit === 50) {
+                showAchievement('Marksman', 'Hit 50 targets');
+            }
+            
+            // High Score
+            if (score >= 1000) {
+                showAchievement('High Score', 'Score 1000 points');
+            }
+            
+            // Rich
+            if (currency >= 100) {
+                showAchievement('Rich', 'Collect 100 coins');
+            }
+        }
+        
+        // Start game
+        function startGame() {
+            gameState = 'playing';
+            currentLevel = 1;
+            score = 0;
+            health = maxHealth;
+            shield = maxShield;
+            stamina = maxStamina;
+            xp = 0;
+            xpToNextLevel = 100;
+            playerLevel = 1;
+            currency = 0;
+            ammo = maxAmmo;
+            ammoReserve = 90;
+            targetsHit = 0;
+            shotsFired = 0;
+            gameStartTime = Date.now();
+            
+            // Hide menu
+            gameMenu.style.display = 'none';
+            
+            // Start level
+            startLevel();
+            
+            // Show AI voice message
+            showAIVoiceMessage('Welcome to Target Shooting! Use your mouse to aim and click to shoot targets.');
+            
+            // Update HUD
+            updateHUD();
+            
+            // Start game loop
+            gameLoop();
+        }
+        
+        // Start level
+        function startLevel() {
+            // Clear targets
+            targets.forEach(target => {
+                if (target.element && target.element.parentNode) {
+                    target.element.parentNode.removeChild(target.element);
+                }
+            });
+            targets = [];
+            
+            // Set level parameters
+            timeLeft = 60;
+            targetsRemaining = 5 + currentLevel * 2; // More targets each level
+            
+            // Create targets
+            for (let i = 0; i < targetsRemaining; i++) {
+                createTarget();
+            }
+            
+            levelStartTime = Date.now();
+            
+            // Update HUD
+            updateHUD();
+            
+            // Show AI voice message for level start
+            if (currentLevel === 1) {
+                showAIVoiceMessage('Level 1. Hit all targets before time runs out!');
+            } else {
+                showAIVoiceMessage(`Level ${currentLevel}. More targets this time!`);
+            }
+            
+            // Add notification
+            addNotification(`Level ${currentLevel} started. Hit ${targetsRemaining} targets!`);
+        }
+        
+        // Level complete
+        function levelCompleteFunc() {
+            gameState = 'levelComplete';
+            
+            // Calculate level time
+            const levelTime = Math.floor((Date.now() - levelStartTime) / 1000);
+            
+            // Calculate accuracy
+            const accuracy = shotsFired > 0 ? Math.floor((targetsHit / shotsFired) * 100) : 0;
+            
+            // Bonus points for time remaining
+            const timeBonus = timeLeft * 10;
+            score += timeBonus;
+            
+            // Bonus points for accuracy
+            const accuracyBonus = Math.floor(accuracy * 5);
+            score += accuracyBonus;
+            
+            // Update level complete screen
+            document.getElementById('levelScore').textContent = score;
+            document.getElementById('levelTime').textContent = levelTime;
+            document.getElementById('levelAccuracy').textContent = accuracy;
+            
+            // Show level complete screen
+            levelComplete.style.display = 'block';
+            
+            // Play level complete sound
+            playLevelCompleteSound();
+            
+            // Show AI voice message
+            showAIVoiceMessage(`Level complete! You scored ${score} points with ${accuracy}% accuracy.`);
+            
+            // Add notification
+            addNotification(`Level ${currentLevel} complete! Time bonus: ${timeBonus}, Accuracy bonus: ${accuracyBonus}`);
+        }
+        
+        // Next level
+        function nextLevel() {
+            currentLevel++;
+            
+            // Check if game is complete
+            if (currentLevel > 100) {
+                gameComplete();
+                return;
+            }
+            
+            // Hide level complete screen
+            levelComplete.style.display = 'none';
+            
+            // Set game state
+            gameState = 'playing';
+            
+            // Start next level
+            startLevel();
+        }
+        
+        // Game complete
+        function gameComplete() {
+            gameState = 'gameOver';
+            
+            // Update game over screen
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('levelReached').textContent = currentLevel - 1;
+            document.getElementById('targetsHit').textContent = targetsHit;
+            
+            // Show game over screen
+            gameOver.style.display = 'block';
+            
+            // Play game over sound
+            playGameOverSound();
+            
+            // Show AI voice message
+            showAIVoiceMessage('Congratulations! You have completed all 100 levels!');
+            
+            // Add notification
+            addNotification('Game Complete! You are a true master!');
+        }
+        
+        // Game over
+        function gameOverFunc() {
+            gameState = 'gameOver';
+            
+            // Update game over screen
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('levelReached').textContent = currentLevel;
+            document.getElementById('targetsHit').textContent = targetsHit;
+            
+            // Show game over screen
+            gameOver.style.display = 'block';
+            
+            // Play game over sound
+            playGameOverSound();
+            
+            // Show AI voice message
+            showAIVoiceMessage('Game Over! Better luck next time.');
+            
+            // Add notification
+            addNotification('Game Over! Try again to beat your score.');
+        }
+        
+        // Restart game
+        function restartGame() {
+            // Hide game over screen
+            gameOver.style.display = 'none';
+            
+            // Start game
+            startGame();
+        }
+        
+        // Back to menu
+        function backToMenu() {
+            // Hide game over screen
+            gameOver.style.display = 'none';
+            
+            // Show menu
+            gameMenu.style.display = 'flex';
+            
+            // Set game state
+            gameState = 'menu';
+        }
+        
+        // Reload weapon
+        function reloadWeapon() {
+            if (isReloading || ammo === maxAmmo || ammoReserve === 0) return;
+            
+            isReloading = true;
+            reloadStartTime = Date.now();
+            document.getElementById('reloadIndicator').style.display = 'block';
+            
+            // Play reload sound
+            playReloadSound();
+            
+            // Add notification
+            addNotification('Reloading...');
+        }
+        
+        // Shoot
+        function shoot(x, y) {
+            if (gameState !== 'playing') return;
+            if (isReloading) return;
+            if (ammo <= 0) {
+                reloadWeapon();
+                return;
+            }
+            
+            // Decrease ammo
+            ammo--;
+            shotsFired++;
+            
+            // Play shoot sound
+            playShootSound();
+            
+            // Check if any target was hit
+            let hit = false;
+            targets.forEach(target => {
+                const distance = Math.sqrt(
+                    Math.pow(x - (target.x + target.size / 2), 2) +
+                    Math.pow(y - (target.y + target.size / 2), 2)
+                );
+                
+                if (distance <= target.size / 2) {
+                    hitTarget(target);
+                    hit = true;
+                }
+            });
+            
+            // Create shoot effect
+            createShootEffect(x, y, hit);
+            
+            // Update HUD
+            updateHUD();
+            
+            // Auto reload if out of ammo
+            if (ammo === 0 && ammoReserve > 0) {
+                reloadWeapon();
+            }
+        }
+        
+        // Create shoot effect
+        function createShootEffect(x, y, hit) {
+            const color = hit ? '#ff3333' : '#ffffff';
+            
+            for (let i = 0; i < 5; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 1 + Math.random() * 2;
+                const size = 1 + Math.random() * 2;
+                
+                particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    size,
+                    color,
+                    life: 0.5
+                });
+            }
+        }
+        
+        // Update game timer
+        function updateGameTimer() {
+            if (gameState !== 'playing') return;
+            
+            // Decrease time
+            timeLeft--;
+            
+            // Check if time is up
+            if (timeLeft <= 0) {
+                if (targetsRemaining > 0) {
+                    gameOverFunc();
+                } else {
+                    levelCompleteFunc();
+                }
+            }
+            
+            // Update HUD
+            updateHUD();
+        }
+        
+        // Toggle HUD
+        function toggleHUD() {
+            hudVisible = !hudVisible;
+            hudContainer.style.display = hudVisible ? 'block' : 'none';
+        }
+        
+        // Toggle sound
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundToggle').textContent = `Sound: ${soundEnabled ? 'ON' : 'OFF'}`;
+            
+            // Add notification
+            addNotification(`Sound ${soundEnabled ? 'enabled' : 'disabled'}`);
+        }
+        
+        // Toggle encyclopedia
+        function toggleEncyclopedia() {
+            if (hudEncyclopedia.style.display === 'block') {
+                hudEncyclopedia.style.display = 'none';
+            } else {
+                hudEncyclopedia.style.display = 'block';
+            }
+        }
+        
+        // Game loop
+        function gameLoop() {
+            if (gameState !== 'playing') return;
+            
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Update targets
+            updateTargets();
+            
+            // Update particles
+            updateParticles();
+            
+            // Draw particles
+            drawParticles();
+            
+            // Continue game loop
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // Event listeners
+        document.getElementById('startGameButton').addEventListener('click', startGame);
+        document.getElementById('encyclopediaMenuButton').addEventListener('click', toggleEncyclopedia);
+        document.getElementById('nextLevelButton').addEventListener('click', nextLevel);
+        document.getElementById('restartButton').addEventListener('click', restartGame);
+        document.getElementById('menuButton').addEventListener('click', backToMenu);
+        document.getElementById('closeEncyclopedia').addEventListener('click', toggleEncyclopedia);
+        document.getElementById('hudToggle').addEventListener('click', toggleHUD);
+        document.getElementById('soundToggle').addEventListener('click', toggleSound);
+        document.getElementById('encyclopediaToggle').addEventListener('click', toggleEncyclopedia);
+        
+        // Canvas click event for shooting
+        canvas.addEventListener('click', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            shoot(x, y);
+        });
+        
+        // Keyboard events
+        document.addEventListener('keydown', (e) => {
+            if (gameState !== 'playing') return;
+            
+            // R key for reload
+            if (e.key === 'r' || e.key === 'R') {
+                reloadWeapon();
+            }
+            
+            // H key for toggle HUD
+            if (e.key === 'h' || e.key === 'H') {
+                toggleHUD();
+            }
+            
+            // S key for toggle sound
+            if (e.key === 's' || e.key === 'S') {
+                toggleSound();
+            }
+            
+            // E key for toggle encyclopedia
+            if (e.key === 'e' || e.key === 'E') {
+                toggleEncyclopedia();
+            }
+        });
+        
+        // Game timer
+        setInterval(updateGameTimer, 1000);
+        
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
